@@ -3,6 +3,7 @@ set -eo pipefail
 
 root=$(cd "$(dirname "$0")" && pwd)
 ap=${ARDUPILOT_HOME:-"$root/3rdparty/ardupilot"}
+ap=$(realpath -m "$ap")
 mkdir -p "$root/sitl"
 cd "$root/sitl"
 
@@ -19,7 +20,11 @@ fi
 
 ../3rdparty/ardurover -S --model JSON --defaults ../3rdparty/rover.parm,../wildthumper.parm &
 rover_pid=$!
-trap 'kill "$rover_pid" 2>/dev/null || true' EXIT
+stop_rover() {
+    kill "$rover_pid" 2>/dev/null || true
+    wait "$rover_pid" 2>/dev/null || true
+}
+trap stop_rover EXIT
 
 mavproxy.py --master=tcp:127.0.0.1:5760 --sitl=127.0.0.1:5501 \
     --out=127.0.0.1:14550 --out=127.0.0.1:14551 "$@"
