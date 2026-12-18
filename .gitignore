@@ -2,6 +2,7 @@
 /install/
 /log/
 /sitl/
-/3rdparty/
+/3rdparty/*
+!/3rdparty/COLCON_IGNORE
 __pycache__/
 *.pyc

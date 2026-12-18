@@ -2,4 +2,5 @@
 <robot name="wildthumper" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:include filename="parts.xacro"/>
   <xacro:include filename="wildthumper.xacro"/>
+  <xacro:include filename="ardupilot.xacro"/>
 </robot>

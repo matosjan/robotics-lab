@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <gazebo reference="base_link">
+    <sensor name="imu_sensor" type="imu">
+      <pose>0 0 0 ${pi} 0 0</pose>
+      <always_on>true</always_on>
+      <update_rate>1000</update_rate>
+    </sensor>
+  </gazebo>
+
+  <!-- 1000..2000 мкс соответствуют -23.15..23.15 рад/с. -->
+  <xacro:macro name="drive" params="name channel">
+    <control channel="${channel}">
+      <jointName>${name}_wheel_joint</jointName>
+      <type>VELOCITY</type>
+      <useForce>true</useForce>
+      <servo_min>1000</servo_min>
+      <servo_max>2000</servo_max>
+      <multiplier>46.3</multiplier>
+      <offset>-0.5</offset>
+      <p_gain>0.2</p_gain>
+      <i_gain>0.06</i_gain>
+      <d_gain>0.0001</d_gain>
+      <i_min>-1</i_min>
+      <i_max>1</i_max>
+      <cmd_min>-1</cmd_min>
+      <cmd_max>1</cmd_max>
+    </control>
+  </xacro:macro>
+
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+      <update_rate>50</update_rate>
+    </plugin>
+    <plugin filename="ArduPilotPlugin" name="ArduPilotPlugin">
+      <fdm_addr>127.0.0.1</fdm_addr>
+      <fdm_port_in>9002</fdm_port_in>
+      <connectionTimeoutMaxCount>5</connectionTimeoutMaxCount>
+      <lock_step>true</lock_step>
+      <imuName>imu_sensor</imuName>
+      <modelXYZToAirplaneXForwardZDown degrees="true">0 0 0 180 0 0</modelXYZToAirplaneXForwardZDown>
+      <gazeboXYZToNED degrees="true">0 0 0 180 0 90</gazeboXYZToNED>
+
+      <!-- В плагине индексы с нуля, в wildthumper.parm это SERVO1 и SERVO3. -->
+      <xacro:drive name="front_left"  channel="0"/>
+      <xacro:drive name="mid_left"    channel="0"/>
+      <xacro:drive name="rear_left"   channel="0"/>
+      <xacro:drive name="front_right" channel="2"/>
+      <xacro:drive name="mid_right"   channel="2"/>
+      <xacro:drive name="rear_right"  channel="2"/>
+    </plugin>
+  </gazebo>
+</robot>
