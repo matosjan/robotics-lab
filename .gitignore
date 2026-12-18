@@ -1,0 +1,7 @@
+/build/
+/install/
+/log/
+/sitl/
+/3rdparty/
+__pycache__/
+*.pyc

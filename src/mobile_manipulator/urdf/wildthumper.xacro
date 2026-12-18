@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Размеры колёс и расположение осей по модели Wild Thumper 6WD. -->
+  <xacro:property name="radius" value="0.062"/>
+  <xacro:property name="axle_drop" value="0.030"/>
+  <xacro:property name="deck_height" value="0.012"/>
+
+  <link name="base_footprint"/>
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${radius + axle_drop}"/>
+  </joint>
+  <link name="base_link">
+    <xacro:box x="0.34" y="0.15" z="0.06" mass="3.2" color="graphite"/>
+    <visual>
+      <origin xyz="0.171 0 0"/>
+      <geometry><box size="0.003 0.12 0.018"/></geometry>
+      <material name="orange"/>
+    </visual>
+  </link>
+
+  <joint name="deck_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="deck"/>
+    <origin xyz="0 0 ${0.030 + deck_height/2}"/>
+  </joint>
+  <link name="deck">
+    <xacro:box x="0.38" y="0.156" z="${deck_height}" mass="0.25" color="aluminium"/>
+  </link>
+
+  <xacro:macro name="wheel" params="name x side">
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel"/>
+      <origin xyz="${x} ${side*0.12} ${-axle_drop}"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.002"/>
+    </joint>
+    <link name="${name}_wheel">
+      <xacro:cylinder r="${radius}" h="0.062" mass="0.19" color="rubber" rpy="${pi/2} 0 0"/>
+      <xacro:cylinder_visual r="0.036" h="0.066" color="aluminium" rpy="${pi/2} 0 0"/>
+      <xacro:cylinder_visual r="0.014" h="0.098" color="graphite"
+                             xyz="0 ${-side*0.010} 0" rpy="${pi/2} 0 0"/>
+      <visual>
+        <origin xyz="0.022 ${side*0.034} 0"/>
+        <geometry><box size="0.018 0.003 0.006"/></geometry>
+        <material name="orange"/>
+      </visual>
+    </link>
+    <gazebo reference="${name}_wheel">
+      <mu1>0.9</mu1>
+      <mu2>0.9</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel name="front_left"  x="0.15"  side="1"/>
+  <xacro:wheel name="mid_left"    x="0"     side="1"/>
+  <xacro:wheel name="rear_left"   x="-0.15" side="1"/>
+  <xacro:wheel name="front_right" x="0.15"  side="-1"/>
+  <xacro:wheel name="mid_right"   x="0"     side="-1"/>
+  <xacro:wheel name="rear_right"  x="-0.15" side="-1"/>
+</robot>
