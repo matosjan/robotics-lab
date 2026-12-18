@@ -14,13 +14,14 @@
     <xacro:cylinder_visual r="0.056" h="0.009" color="orange" xyz="0 0 0.0045"/>
   </link>
 
-  <xacro:macro name="arm_joint" params="name parent child xyz axis lower upper speed rpy:='0 0 0'">
+  <xacro:macro name="arm_joint" params="name parent child xyz axis lower upper speed effort:=8 rpy:='0 0 0'">
+    <!-- Запас по скорости над заданием контроллера нужен при смене направления. -->
     <joint name="${name}" type="revolute">
       <parent link="${parent}"/>
       <child link="${child}"/>
       <origin xyz="${xyz}" rpy="${rpy}"/>
       <axis xyz="${axis}"/>
-      <limit lower="${lower}" upper="${upper}" effort="8" velocity="${speed}"/>
+      <limit lower="${lower}" upper="${upper}" effort="${effort}" velocity="${speed*1.5}"/>
       <dynamics damping="0.01"/>
     </joint>
     <gazebo>
@@ -43,7 +44,7 @@
 
   <!-- При нулевых командах плечо уже поднято, локоть согнут. -->
   <xacro:arm_joint name="j2" parent="column" child="upper_arm" xyz="0 0 0.155"
-                   rpy="0 -0.85 0" axis="0 -1 0" lower="-0.30" upper="0.60" speed="0.7"/>
+                   rpy="0 -0.85 0" axis="0 -1 0" lower="-0.30" upper="0.60" speed="0.7" effort="24"/>
   <link name="upper_arm">
     <xacro:box x="0.111" y="0.037" z="0.039" mass="0.22" color="orange"
                xyz="${arm_length/2} 0 0"/>
@@ -52,7 +53,7 @@
   </link>
 
   <xacro:arm_joint name="j3" parent="upper_arm" child="forearm" xyz="${arm_length} 0 0"
-                   rpy="0 1.1 0" axis="0 1 0" lower="-0.55" upper="0.65" speed="0.8"/>
+                   rpy="0 1.1 0" axis="0 1 0" lower="-0.55" upper="0.65" speed="0.8" effort="16"/>
   <link name="forearm">
     <xacro:box x="0.098" y="0.032" z="0.031" mass="0.16" color="aluminium" xyz="0.079 0 0"/>
     <xacro:cylinder_visual r="0.032" h="0.053" color="graphite" rpy="${pi/2} 0 0"/>

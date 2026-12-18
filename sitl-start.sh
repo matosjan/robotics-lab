@@ -4,6 +4,13 @@ set -eo pipefail
 root=$(cd "$(dirname "$0")" && pwd)
 ap=${ARDUPILOT_HOME:-"$root/3rdparty/ardupilot"}
 ap=$(realpath -m "$ap")
+source "$root/install/setup.bash"
+echo "Жду данные от модели в Gazebo..."
+if ! timeout 45 ros2 topic echo --once /joint_states sensor_msgs/msg/JointState --field name | grep -qw j6; then
+    echo "Нет данных манипулятора. Сначала запустите ./start.sh" >&2
+    exit 1
+fi
+
 mkdir -p "$root/sitl"
 cd "$root/sitl"
 
@@ -22,6 +29,12 @@ fi
 rover_pid=$!
 stop_rover() {
     kill "$rover_pid" 2>/dev/null || true
+    # Если Gazebo уже закрыт, Rover может остаться в ожидании JSON.
+    for i in {1..20}; do
+        kill -0 "$rover_pid" 2>/dev/null || return 0
+        sleep 0.1
+    done
+    kill -KILL "$rover_pid" 2>/dev/null || true
     wait "$rover_pid" 2>/dev/null || true
 }
 trap stop_rover EXIT

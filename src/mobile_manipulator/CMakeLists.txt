@@ -6,4 +6,9 @@ find_package(ament_cmake REQUIRED)
 install(DIRECTORY urdf worlds launch config DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/arm_demo.py DESTINATION lib/${PROJECT_NAME} RENAME arm_demo)
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(model test/test_model.py)
+endif()
+
 ament_package()
