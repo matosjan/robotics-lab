@@ -1,16 +1,19 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <material name="graphite"><color rgba="0.13 0.16 0.19 1"/></material>
-  <material name="rubber"><color rgba="0.06 0.07 0.08 1"/></material>
-  <material name="aluminium"><color rgba="0.70 0.76 0.80 1"/></material>
-  <material name="orange"><color rgba="0.98 0.36 0.04 1"/></material>
+  <xacro:property name="colors" value="${dict(
+      graphite='0.13 0.16 0.19 1', rubber='0.06 0.07 0.08 1',
+      aluminium='0.70 0.76 0.80 1', orange='0.98 0.36 0.04 1')}"/>
+
+  <xacro:macro name="paint" params="name">
+    <material name="${name}"><color rgba="${colors[name]}"/></material>
+  </xacro:macro>
 
   <!-- Размеры в метрах. Центр масс совпадает с центром примитива. -->
   <xacro:macro name="box" params="x y z mass color xyz:='0 0 0'">
     <visual>
       <origin xyz="${xyz}"/>
       <geometry><box size="${x} ${y} ${z}"/></geometry>
-      <material name="${color}"/>
+      <xacro:paint name="${color}"/>
     </visual>
     <collision>
       <origin xyz="${xyz}"/>
@@ -28,7 +31,7 @@
     <visual>
       <origin xyz="${xyz}" rpy="${rpy}"/>
       <geometry><cylinder radius="${r}" length="${h}"/></geometry>
-      <material name="${color}"/>
+      <xacro:paint name="${color}"/>
     </visual>
   </xacro:macro>
 
